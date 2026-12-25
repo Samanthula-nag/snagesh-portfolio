@@ -209,7 +209,7 @@ body.on-light .nav{color:var(--ink)}
 .pin .skip{margin-top:18px}
 
 /* ===== PROCESS (pinned, dark) ===== */
-.ps{height:300vh}
+.ps{height:420vh}
 .ps .pin{padding-top:24vh}
 .ps h2{align-self:flex-end;margin-right:6vw;font-weight:700;font-size:clamp(34px,3.6vw,52px);line-height:1.02;letter-spacing:-.03em;position:relative}
 .ps__cloud{position:absolute;left:0;right:22%;top:4%;bottom:24%}
@@ -396,7 +396,7 @@ footer>div{grid-column:span 3}
   .hero .cta{left:5.8%;top:auto;bottom:84px}
   .about__more,.ct__row{grid-template-columns:1fr;gap:34px}
   .ps .tabs{grid-template-columns:repeat(2,1fr)}
-  .ps__cloud{right:0;bottom:46%}
+  .ps__cloud{left:52%;right:4%;top:10%;bottom:57%}
   .navbtn svg{flex:none}
   footer>div{grid-column:span 6}
   .ct__row .big{width:170px;height:170px}
@@ -815,7 +815,7 @@ function gotoPin(el, i, n) { const top = el.getBoundingClientRect().top + scroll
 const svcSec = $('#stack'), svcArts = $$('#svc article'), svcTabs = $$('#svcTabs button');
 const psSec = $('#experience'), psTabs = $$('#psTabs button');
 const mobile = () => innerWidth <= 760;
-let svcIdx = 0;
+let svcIdx = 0, jobIdx = 0;
 function showSvc(i) { if (i === svcIdx) return; svcIdx = i; svcArts.forEach((a, k) => a.classList.toggle('on', k === i)); svcTabs.forEach((b, k) => b.classList.toggle('on', k === i)); setSvcShape(i); }
 svcTabs.forEach((b, i) => b.onclick = () => mobile() ? showSvc(i) : gotoPin(svcSec, i, svcArts.length));
 psTabs.forEach((b, i) => b.onclick = () => gotoPin(psSec, i, 6));
@@ -826,6 +826,7 @@ function pins() {
     svcTabs.forEach((b, k) => b.firstChild.style.width = (k < si ? 100 : k === si ? (sp * sn - si) * 100 : 0) + '%');
   }
   const pp = pinP(psSec), pi = Math.min(5, Math.floor(pp * 6));
+  if (pi !== jobIdx) { jobIdx = pi; setJobShape(pi); }
   psTabs.forEach((b, k) => { b.classList.toggle('on', k === pi); b.firstChild.style.width = (k < pi ? 100 : k === pi ? (pp * 6 - pi) * 100 : 0) + '%'; });
 }
 
@@ -902,7 +903,31 @@ const ICONS = [
     g.fillStyle = E; g.beginPath(); g.moveTo(50, 13); g.lineTo(82, 31); g.lineTo(50, 49); g.lineTo(18, 31); g.fill();
     line(g, K, [[50, 8], [87, 29], [87, 71], [50, 92], [13, 71], [13, 29]], 6, true); line(g, K, [[13, 29], [50, 51], [87, 29]], 6); line(g, K, [[50, 51], [50, 92]], 6); }
 ];
-const svcIcons = ICONS.map(f => { const c = document.createElement('canvas'); c.width = c.height = 500; const g = c.getContext('2d'); g.scale(5, 5); g.lineJoin = 'round'; f(g); return c; });
+/* Experience pictures, one per company (same order as the #psTabs buttons), about the work done there */
+const JOBS = [
+  g => { // Nice Digitals: video editor window with a play button and a timeline
+    box(g, K, 6, 12, 88, 76, 7); line(g, K, [[6, 62], [94, 62]], 4); g.fillStyle = E; g.beginPath(); g.moveTo(41, 23); g.lineTo(64, 37); g.lineTo(41, 51); g.fill();
+    g.fillStyle = K; g.fillRect(14, 69, 24, 5); g.fillRect(42, 69, 16, 5); g.fillRect(66, 69, 20, 5); g.fillRect(14, 78, 38, 5); g.fillRect(66, 78, 12, 5); line(g, E, [[61, 57], [61, 85]], 3.5); },
+  g => { // Assemblage: the same page on a desktop and a phone
+    box(g, K, 4, 14, 76, 54, 6); line(g, K, [[34, 68], [34, 84]], 6); line(g, K, [[18, 86], [52, 86]], 6);
+    g.fillStyle = E; g.fillRect(13, 23, 34, 15); g.fillStyle = K; g.fillRect(13, 44, 26, 4.5); g.fillRect(13, 53, 36, 4.5);
+    g.clearRect(57, 32, 43, 62); box(g, K, 62, 36, 32, 54, 6); g.fillStyle = E; g.fillRect(69, 45, 18, 13); g.fillStyle = K; g.fillRect(69, 64, 18, 4); g.fillRect(69, 72, 12, 4); disc(g, K, 78, 83, 2.4); },
+  g => { // EA and 2K: game controller
+    g.strokeStyle = K; g.lineWidth = 6; g.beginPath(); g.moveTo(29, 26); g.lineTo(71, 26); g.bezierCurveTo(88, 26, 93, 46, 96, 66); g.bezierCurveTo(98, 82, 83, 84, 76, 73); g.lineTo(69, 63); g.lineTo(31, 63); g.lineTo(24, 73); g.bezierCurveTo(17, 84, 2, 82, 4, 66); g.bezierCurveTo(7, 46, 12, 26, 29, 26); g.closePath(); g.stroke();
+    line(g, K, [[31, 36], [31, 54]], 6); line(g, K, [[22, 45], [40, 45]], 6); disc(g, E, 69, 37, 4); disc(g, E, 69, 53, 4); disc(g, E, 61, 45, 4); disc(g, E, 77, 45, 4); line(g, K, [[46, 36], [54, 36]], 4); },
+  g => { // REDEFINE: film clapperboard
+    box(g, K, 10, 42, 80, 46, 5); line(g, K, [[10, 58], [90, 58]], 4); g.fillStyle = K; g.fillRect(19, 66, 26, 5); g.fillRect(19, 76, 16, 5); g.fillStyle = E; g.beginPath(); g.moveTo(62, 64); g.lineTo(78, 73); g.lineTo(62, 82); g.fill();
+    g.save(); g.translate(10, 38); g.rotate(-.21); box(g, K, 0, -16, 80, 15, 3, 4); for (const x of [8, 30, 52]) { g.fillStyle = E; g.beginPath(); g.moveTo(x, -2); g.lineTo(x + 9, -15); g.lineTo(x + 19, -15); g.lineTo(x + 10, -2); g.fill(); } g.restore(); },
+  g => { // Yuva: a 3D asset built up from blocks
+    const cube = (x, y, a, top) => { const h = a * .58; g.fillStyle = top; g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + a, y); g.lineTo(x, y + h); g.lineTo(x - a, y); g.fill();
+      line(g, K, [[x, y - h], [x + a, y], [x + a, y + a * 1.1], [x, y + h + a * 1.1], [x - a, y + a * 1.1], [x - a, y]], 4.5, true); line(g, K, [[x - a, y], [x, y + h], [x + a, y]], 4.5); line(g, K, [[x, y + h], [x, y + h + a * 1.1]], 4.5); };
+    cube(27, 57, 21, 'transparent'); cube(73, 57, 21, 'transparent'); g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(50, 8); g.lineTo(73, 21); g.lineTo(73, 46); g.lineTo(50, 60); g.lineTo(27, 46); g.lineTo(27, 21); g.fill(); g.restore(); cube(50, 21, 21, E); },
+  g => { // Symbiosys: hard-surface part, a machined gear
+    const n = 9, pts = []; for (let i = 0; i < n; i++) for (const [d, R] of [[-.24, 33], [-.15, 44], [.15, 44], [.24, 33]]) { const a = (i + d) / n * 6.2832 - 1.5708; pts.push([50 + Math.cos(a) * R, 50 + Math.sin(a) * R]); }
+    line(g, K, pts, 6, true); g.strokeStyle = E; g.lineWidth = 7; g.beginPath(); g.arc(50, 50, 14, 0, 7); g.stroke(); for (let i = 0; i < 6; i++) disc(g, K, 50 + Math.cos(i * 1.0472) * 25, 50 + Math.sin(i * 1.0472) * 25, 2.4); }
+];
+const rasterIcon = f => { const c = document.createElement('canvas'); c.width = c.height = 500; const g = c.getContext('2d'); g.scale(5, 5); g.lineJoin = 'round'; f(g); return c; };
+const svcIcons = ICONS.map(rasterIcon), jobIcons = JOBS.map(rasterIcon);
 function sampleIcon(img, w, h) {
   w = Math.round(w); h = Math.round(h);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true });
@@ -925,7 +950,7 @@ function sampleIcon(img, w, h) {
 }
 
 const scenes = {};
-let svcShapes = [];
+let svcShapes = [], jobShapes = [];
 function buildScenes(face) {
   const box = id => document.getElementById(id); // local: element by id
   // HERO: the portrait, brighter areas get more dots
@@ -944,8 +969,12 @@ function buildScenes(face) {
   const cur = svcShapes[svcIdx];
   scenes.svc = { el: box('svcBox'), kind: 'morph', U: Float32Array.from(cur.U), V: Float32Array.from(cur.V), Z: cur.Z, RC: new Uint8Array(N) };
   scenes.svc.RC.set(cur.RC || RED);
-  // PROCESS cloud, WORK band, TEAM stars
-  scenes.cloud = Object.assign(buildGalaxy(), { el: box('psBox'), kind: 'galaxy' });
+  // EXPERIENCE: one picture per company
+  const [jw, jh] = dims(box('psBox'), 640);
+  jobShapes = jobIcons.map(im => sampleIcon(im, jw, jh)).map(byAngle);
+  const job = jobShapes[jobIdx];
+  scenes.job = { el: box('psBox'), kind: 'job', U: Float32Array.from(job.U), V: Float32Array.from(job.V), Z: job.Z, RC: Uint8Array.from(job.RC) };
+  // WORK band
   scenes.band = Object.assign(sample(800, 300, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.12)'); gr.addColorStop(.6, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,.04)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, (u, v, a) => a * (1 - Math.abs(u - .5) * .9)), { el: box('dwBox'), kind: 'drift' });
   scenes.vid = Object.assign({}, scenes.band, { el: box('vidBox') });
   const [kw, kh] = dims(box('askBox'), 620);
@@ -976,30 +1005,17 @@ function setSvcShape(i) {
   sc.U.set(s.U); sc.V.set(s.V); sc.RC.set(s.RC || RED);
   if (active === 'svc') startDissolve();
 }
-/* Spiral galaxy for the process section: bright core, two winding arms with a few red
-   "star-forming" dots, and a faint halo. Stored as radius/angle so it can spin, inner
-   stars faster than outer ones. */
-const gauss = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * Math.cos(6.283 * Math.random());
-function buildGalaxy() {
-  const R = new Float32Array(N), A = new Float32Array(N), Zg = new Float32Array(N), RC = new Uint8Array(N);
-  for (let i = 0; i < N; i++) {
-    const q = Math.random();
-    if (q < .22) { R[i] = Math.abs(gauss()) * .11; A[i] = Math.random() * 6.283; Zg[i] = gauss() * .05; }          // core
-    else if (q < .86) {                                                                                              // arms
-      const t = Math.pow(Math.random(), .75), r = .06 + t * .94, arm = Math.random() < .5 ? 0 : Math.PI;
-      R[i] = r * (1 + gauss() * .05); A[i] = arm + Math.log(r / .06) * 1.9 + gauss() * (.3 - .12 * t); Zg[i] = gauss() * .02;
-      RC[i] = Math.random() < .07 ? 1 : 0;
-    } else { R[i] = Math.pow(Math.random(), .5) * 1.1; A[i] = Math.random() * 6.283; Zg[i] = gauss() * .08; }        // halo
-  }
-  return { R, A, Zg, RC };
+// the same for the experience section: company i's picture
+function setJobShape(i) {
+  const s = jobShapes[i], sc = scenes.job; if (!s || !sc) return;
+  sc.U.set(s.U); sc.V.set(s.V); sc.RC.set(s.RC);
+  if (active === 'job') startDissolve();
 }
-function galaxyStep(s, r, t) {
-  const cx = r.left + r.width * .42, cy = r.top + r.height / 2, S = Math.min(r.width * .32, r.height * .6);
-  const spin = reduce ? 0 : t * .00012, tilt = .42, rot = -.38, cr = Math.cos(rot), sr = Math.sin(rot);
-  for (let i = 0; i < N; i++) {
-    const rr = s.R[i], a = s.A[i] + spin / (.25 + rr), x = Math.cos(a) * rr, y = Math.sin(a) * rr * tilt + s.Zg[i];
-    TX[i] = cx + (x * cr - y * sr) * S; TY[i] = cy + (x * sr + y * cr) * S;
-  }
+const gauss = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * Math.cos(6.283 * Math.random());
+// experience pictures turn gently from side to side
+function jobStep(s, r, t) {
+  const U = s.U, V = s.V, a = reduce ? 0 : Math.sin(t * .0007) * .42, c = Math.cos(a), sn = Math.sin(a) * .16, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < N; i++) { const x = (U[i] - .5) * r.width, y = (V[i] - .5) * r.height, k = 1 + x / r.height * sn * 2; TX[i] = cx + x * c * k; TY[i] = cy + y * k; }
 }
 
 // footer name: the dots rain down from where they were (above the screen) and settle
@@ -1091,7 +1107,7 @@ function step(t) {
   if (s.kind === 'hero') heroFace(s, r, t);
   else if (s.kind === 'morph') morphStep(s, r, t);
   else if (s.kind === 'name') nameStep(s, r, t);
-  else if (s.kind === 'galaxy') galaxyStep(s, r, t);
+  else if (s.kind === 'job') jobStep(s, r, t);
   else if (s.kind === 'marquee') {
     const off = reduce ? 0 : t * .06, tw = s.tw;
     for (let i = 0; i < N; i++) { let x = (U[i] * tw - off) % tw; if (x < -s.m) x += tw; else if (x >= tw - s.m) x -= tw; TX[i] = r.left + x; TY[i] = r.top + V[i] * r.height; if (!dissolving(t)) rewrap(i); }
