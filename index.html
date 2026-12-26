@@ -266,7 +266,7 @@ a.pj:hover img{transform:scale(1.05)}
 .player,.player *{cursor:auto}.player button,.player a{cursor:pointer}
 .player div{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-size:14px;font-weight:500}
 .player button,.player a{padding:8px 10px}.player a svg{width:10px;height:10px;margin-left:4px}
-.player iframe{flex:1;width:100%;border:0}
+.player iframe,.player video{flex:1;width:100%;min-height:0;border:0}.player video{background:#000}.player [hidden]{display:none}
 
 /* ===== MOTTO ===== */
 .motto{padding:150px var(--g);text-align:center}
@@ -630,12 +630,13 @@ footer>div{grid-column:span 3}
   </div>
 </section>
 
-<!-- ============ (06) VIDEO EDITING: a click opens the reel in Instagram's own player ============ -->
+<!-- ============ (06) VIDEO EDITING: a click opens the reel in Instagram's own player, or plays the mp4 for a card marked data-file ============ -->
 <section class="vid dark" id="video" data-theme="dark" data-label="(06) Video editing">
   <div class="dw__cloud" id="vidBox"></div>
   <div class="wrap c">
     <div class="sh"><em>(06)</em><b>Video editing</b></div>
     <div class="rls" id="reels">
+      <a class="rl" data-file href="assets/portfolio/video/ai_vastra_shopify.mp4"><img src="assets/portfolio/video/ai_vastra_shopify.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>Catalogue app for Shopify stores</b><small>Video for Ai Vastra</small></span></a>
       <a class="rl" data-reel="DhQGsbYqyUL" href="https://www.instagram.com/ai_vastra/reel/DhQGsbYqyUL/" target="_blank" rel="noopener noreferrer"><img src="assets/portfolio/video/DhQGsbYqyUL.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>My entire profit goes into photoshoots</b><small>Reel for Ai Vastra</small></span></a>
       <a class="rl" data-reel="DhNkJQsqrGB" href="https://www.instagram.com/ai_vastra/reel/DhNkJQsqrGB/" target="_blank" rel="noopener noreferrer"><img src="assets/portfolio/video/DhNkJQsqrGB.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>Jewellery catalogue visuals</b><small>Reel for Ai Vastra</small></span></a>
       <a class="rl" data-reel="Dg-BwvKKg6M" href="https://www.instagram.com/ai_vastra/reel/Dg-BwvKKg6M/" target="_blank" rel="noopener noreferrer"><img src="assets/portfolio/video/Dg-BwvKKg6M.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>Stop paying for photoshoots</b><small>Reel for Ai Vastra</small></span></a>
@@ -644,8 +645,9 @@ footer>div{grid-column:span 3}
     </div>
   </div>
 </section>
-<dialog class="player" id="player" aria-label="Reel player">
+<dialog class="player" id="player" aria-label="Video player">
   <div><button id="plClose">Close</button><a id="plLink" href="#" target="_blank" rel="noopener noreferrer">Open on Instagram <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg></a></div>
+  <video id="plVideo" controls playsinline preload="none" hidden></video>
   <iframe id="plFrame" title="Instagram reel" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
 </dialog>
 
@@ -739,14 +741,18 @@ fb.forEach(b => b.onclick = () => {
 });
 
 /* ---------- reels: Instagram's player loads only when a reel is opened ---------- */
-const player = $('#player'), plFrame = $('#plFrame');
+const player = $('#player'), plFrame = $('#plFrame'), plVideo = $('#plVideo'), plLink = $('#plLink');
 $$('.rl').forEach(a => a.addEventListener('click', e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || !player.showModal) return;
-  e.preventDefault(); plFrame.src = `https://www.instagram.com/reel/${a.dataset.reel}/embed/`; $('#plLink').href = a.href; player.showModal();
+  e.preventDefault();
+  const file = 'file' in a.dataset;
+  plVideo.hidden = !file; plFrame.hidden = plLink.hidden = file; player.showModal();
+  if (file) { plVideo.src = a.href; plVideo.play().catch(() => {}); }
+  else { plFrame.src = `https://www.instagram.com/reel/${a.dataset.reel}/embed/`; plLink.href = a.href; }
 }));
 $('#plClose').onclick = () => player.close();
 player.addEventListener('click', e => { if (e.target === player) player.close(); });
-player.addEventListener('close', () => plFrame.removeAttribute('src')); // stops the sound
+player.addEventListener('close', () => { plFrame.removeAttribute('src'); plVideo.pause(); plVideo.removeAttribute('src'); plVideo.load(); }); // stops the sound
 
 /* ---------- clock ---------- */
 const tf = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
