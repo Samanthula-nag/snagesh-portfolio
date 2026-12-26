@@ -255,13 +255,14 @@ a.pj:hover img{transform:scale(1.05)}
 .ar[hidden]{display:none}
 
 /* ===== VIDEO EDITING ===== */
-.rls{flex:1;min-height:0;display:flex;justify-content:center;gap:clamp(12px,1.6vw,26px);margin-top:26px}
-.rl{height:100%;aspect-ratio:9/16;flex:0 1 auto;border:1px solid var(--line-d)}
+.rls{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:clamp(10px,1vw,18px);margin-top:26px}
+.rl{flex:1 1 0;max-width:300px;max-height:100%;aspect-ratio:9/18;border:1px solid var(--line-d)}
 .rl i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--red);display:grid;place-items:center;transition:transform .4s var(--ease)}
 .rl i svg{width:20px;height:20px;margin-left:3px}.rl:hover i{transform:scale(1.12)}
 .rl span{padding:60px 14px 14px}
 .player{margin:auto;width:min(420px,94vw);height:min(820px,94vh);padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff;color:var(--ink)}
 .player[open]{display:flex;flex-direction:column}
+.player.wide{width:min(1200px,94vw,calc((94vh - 50px)*16/9));height:fit-content}.player.wide video{flex:none;aspect-ratio:16/9}
 .player::backdrop{background:rgba(0,0,0,.82)}
 .player,.player *{cursor:auto}.player button,.player a{cursor:pointer}
 .player div{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-size:14px;font-weight:500}
@@ -409,7 +410,7 @@ footer>div{grid-column:span 3}
   .art,.vid{height:auto}
   .ars{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto}.ar{aspect-ratio:1}.ars .ar:first-child{aspect-ratio:auto}.ars:not(.few) .ar--all{grid-column:span 3;aspect-ratio:auto}
   .rls{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:calc(var(--g)*-1);padding-right:var(--g)}
-  .rl{flex:none;width:min(62vw,280px);height:auto;scroll-snap-align:start}
+  .rl{flex:none;width:min(62vw,280px);aspect-ratio:9/16;scroll-snap-align:start}
   .dw{height:auto}.pjs{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}
   .pj__img{flex:none;aspect-ratio:16/11}
 }
@@ -623,6 +624,8 @@ footer>div{grid-column:span 3}
     <div class="sh"><em>(06)</em><b>Video editing</b></div>
     <div class="rls" id="reels">
       <a class="rl" data-file href="assets/portfolio/video/ai_vastra_shopify.mp4"><img src="assets/portfolio/video/ai_vastra_shopify.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>Catalogue app for Shopify stores</b><small>Video for Ai Vastra</small></span></a>
+      <a class="rl" data-file data-wide href="assets/portfolio/video/ai_stylist_web.mp4"><img src="assets/portfolio/video/ai_stylist_web.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>AI Stylist for Shopify</b><small>Product demo for Ai Vastra</small></span></a>
+      <a class="rl" data-file href="assets/portfolio/video/tara_ugc_web.mp4"><img src="assets/portfolio/video/tara_ugc_web.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>Tara, AI brand character</b><small>UGC video</small></span></a>
       <a class="rl" data-reel="DhQGsbYqyUL" href="https://www.instagram.com/ai_vastra/reel/DhQGsbYqyUL/" target="_blank" rel="noopener noreferrer"><img src="assets/portfolio/video/DhQGsbYqyUL.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>My entire profit goes into photoshoots</b><small>Reel for Ai Vastra</small></span></a>
       <a class="rl" data-reel="DhNkJQsqrGB" href="https://www.instagram.com/ai_vastra/reel/DhNkJQsqrGB/" target="_blank" rel="noopener noreferrer"><img src="assets/portfolio/video/DhNkJQsqrGB.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>Jewellery catalogue visuals</b><small>Reel for Ai Vastra</small></span></a>
       <a class="rl" data-reel="Dg-BwvKKg6M" href="https://www.instagram.com/ai_vastra/reel/Dg-BwvKKg6M/" target="_blank" rel="noopener noreferrer"><img src="assets/portfolio/video/Dg-BwvKKg6M.jpg" alt="" loading="lazy"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></i><span><b>Stop paying for photoshoots</b><small>Reel for Ai Vastra</small></span></a>
@@ -728,17 +731,18 @@ fb.forEach(b => b.onclick = () => {
 
 /* ---------- reels: Instagram's player loads only when a reel is opened ---------- */
 const player = $('#player'), plFrame = $('#plFrame'), plVideo = $('#plVideo'), plLink = $('#plLink');
+const stopPlayer = () => { plFrame.removeAttribute('src'); plVideo.pause(); plVideo.removeAttribute('src'); plVideo.load(); }; // stops the sound
 $$('.rl').forEach(a => a.addEventListener('click', e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || !player.showModal) return;
   e.preventDefault();
-  const file = 'file' in a.dataset;
-  plVideo.hidden = !file; plFrame.hidden = plLink.hidden = file; player.showModal();
+  stopPlayer(); const file = 'file' in a.dataset;
+  player.classList.toggle('wide', 'wide' in a.dataset); plVideo.hidden = !file; plFrame.hidden = plLink.hidden = file; player.showModal();
   if (file) { plVideo.src = a.href; plVideo.play().catch(() => {}); }
   else { plFrame.src = `https://www.instagram.com/reel/${a.dataset.reel}/embed/`; plLink.href = a.href; }
 }));
 $('#plClose').onclick = () => player.close();
 player.addEventListener('click', e => { if (e.target === player) player.close(); });
-player.addEventListener('close', () => { plFrame.removeAttribute('src'); plVideo.pause(); plVideo.removeAttribute('src'); plVideo.load(); }); // stops the sound
+player.addEventListener('close', () => { if (!player.open) stopPlayer(); }); // the event can arrive after the next video has opened
 
 /* ---------- clock ---------- */
 const tf = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
