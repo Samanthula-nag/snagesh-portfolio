@@ -889,12 +889,13 @@ const PORTRAIT = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQY
 /* Tech-stack icons, drawn in code (in tab order): black strokes become dark dots, red parts red
    dots. Each is drawn on a 100 x 100 grid. */
 const K = '#000', E = '#E1251B';
-const box = (g, c, x, y, w, h, r = 4, lw = 5) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke(); };
-const line = (g, c, pts, lw = 5, close) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); if (close) g.closePath(); g.stroke(); };
+let LW = 1; // stroke multiplier: the tech-stack icons are drawn bolder
+const box = (g, c, x, y, w, h, r = 4, lw = 5) => { g.strokeStyle = c; g.lineWidth = lw * LW; g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke(); };
+const line = (g, c, pts, lw = 5, close) => { g.strokeStyle = c; g.lineWidth = lw * LW; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); if (close) g.closePath(); g.stroke(); };
 const disc = (g, c, x, y, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 const ICONS = [
   g => { // UI/UX: bezier curve with handles over an artboard
-    box(g, K, 14, 20, 72, 60); g.strokeStyle = K; g.lineWidth = 5; g.beginPath(); g.moveTo(26, 68); g.bezierCurveTo(26, 34, 74, 34, 74, 68); g.stroke();
+    box(g, K, 14, 20, 72, 60); g.strokeStyle = K; g.lineWidth = 5 * LW; g.beginPath(); g.moveTo(26, 68); g.bezierCurveTo(26, 34, 74, 34, 74, 68); g.stroke();
     line(g, E, [[28, 35], [72, 35]], 3); disc(g, E, 28, 35, 5); disc(g, E, 72, 35, 5); disc(g, K, 26, 68, 6); disc(g, K, 74, 68, 6); },
   g => { // front-end: browser window with a code tag
     box(g, K, 8, 16, 84, 68, 6); line(g, K, [[8, 32], [92, 32]]); [17, 25, 33].forEach(x => disc(g, E, x, 24, 2.6));
@@ -903,7 +904,7 @@ const ICONS = [
     box(g, K, 24, 24, 52, 52, 6, 6); for (const p of [36, 50, 64]) { line(g, K, [[p, 8], [p, 22]]); line(g, K, [[p, 78], [p, 92]]); line(g, K, [[8, p], [22, p]]); line(g, K, [[78, p], [92, p]]); }
     g.fillStyle = E; g.beginPath(); g.moveTo(50, 32); g.quadraticCurveTo(52, 48, 68, 50); g.quadraticCurveTo(52, 52, 50, 68); g.quadraticCurveTo(48, 52, 32, 50); g.quadraticCurveTo(48, 48, 50, 32); g.fill(); },
   g => { // motion: play button inside a motion trail
-    g.strokeStyle = K; g.lineWidth = 6; g.beginPath(); g.arc(56, 50, 32, 0, 7); g.stroke(); g.fillStyle = E; g.beginPath(); g.moveTo(47, 34); g.lineTo(74, 50); g.lineTo(47, 66); g.fill();
+    g.strokeStyle = K; g.lineWidth = 6 * LW; g.beginPath(); g.arc(56, 50, 32, 0, 7); g.stroke(); g.fillStyle = E; g.beginPath(); g.moveTo(47, 34); g.lineTo(74, 50); g.lineTo(47, 66); g.fill();
     line(g, K, [[4, 36], [18, 36]]); line(g, K, [[0, 50], [15, 50]]); line(g, K, [[4, 64], [18, 64]]); },
   g => { // 3D: cube with one red face
     g.fillStyle = E; g.beginPath(); g.moveTo(50, 13); g.lineTo(82, 31); g.lineTo(50, 49); g.lineTo(18, 31); g.fill();
@@ -933,7 +934,7 @@ const JOBS = [
     line(g, K, pts, 6, true); g.strokeStyle = E; g.lineWidth = 7; g.beginPath(); g.arc(50, 50, 14, 0, 7); g.stroke(); for (let i = 0; i < 6; i++) disc(g, K, 50 + Math.cos(i * 1.0472) * 25, 50 + Math.sin(i * 1.0472) * 25, 2.4); }
 ];
 const rasterIcon = f => { const c = document.createElement('canvas'); c.width = c.height = 500; const g = c.getContext('2d'); g.scale(5, 5); g.lineJoin = 'round'; f(g); return c; };
-const svcIcons = ICONS.map(rasterIcon), jobIcons = JOBS.map(rasterIcon);
+const jobIcons = JOBS.map(rasterIcon); LW = 1.3; const svcIcons = ICONS.map(rasterIcon);
 function sampleIcon(img, w, h) {
   w = Math.round(w); h = Math.round(h);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true });
@@ -1092,7 +1093,7 @@ function readThemes() { themes = $$('section[data-theme]').map(s => { const r = 
 const cols = ['rgba(238,236,232,', 'rgba(14,14,15,', 'rgba(225,37,27,'];
 // same colours packed as 0x00BBGGRR for the pixel buffer
 const RGB = [[238, 236, 232], [14, 14, 15], [225, 37, 27]].map(([r, g, b]) => b << 16 | g << 8 | r);
-let lastHp = -1;
+let lastHp = -1, fat = 0;
 const heroSec = $('#hero');
 /* Hero portrait: dots sit on the photo's plane; brighter dots stand slightly in front, so the
    face turns a little with the pointer. */
@@ -1145,13 +1146,16 @@ function step(t) {
     else if (dis && CL[i] === 2 && CL0[i] !== 2 && dEl < DLY[i] * DIS_SPREAD + DIS * .5) CL[i] = c;
   }
   // draw: every dot is one pixel, alpha-stacked, so packed dots build up into solid grain
+  // tech-stack pictures are bold: their dots grow to 2 x 2 pixels, a few more each frame
   buf.fill(0);
+  fat = clamp(fat + (s.kind === 'morph' ? .02 : -.05)); const fatPH = fat * 6.283;
   const tw = s.kind === 'stars' && !reduce, tick = t / 400 | 0;
   for (let i = 0; i < N; i++) {
     const x = X[i] | 0, y = Y[i] | 0; if (x < 0 || x >= W || y < 0 || y >= H) continue;
     if (tw && (i + tick) % 23 === 0) continue;
     const o = y * W + x, ea = buf[o] >>> 24, al = SZ[i] > .95 ? 255 : 215;
-    buf[o] = ((ea + ((255 - ea) * al >> 8)) << 24 | RGB[CL[i]]) >>> 0;
+    const px = buf[o] = ((ea + ((255 - ea) * al >> 8)) << 24 | RGB[CL[i]]) >>> 0;
+    if (PH[i] < fatPH && x < W - 1 && y < H - 1) { buf[o + 1] = buf[o + W] = px; if (SZ[i] > .8) buf[o + W + 1] = px; }
   }
   ctx.putImageData(img, 0, 0);
   // hero headline breaks apart once the shot is done and the hero scrolls away
