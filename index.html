@@ -829,7 +829,59 @@ let svcIdx = 0, jobIdx = 0;
 function showSvc(i) { if (i === svcIdx) return; svcIdx = i; svcArts.forEach((a, k) => a.classList.toggle('on', k === i)); svcTabs.forEach((b, k) => b.classList.toggle('on', k === i)); setSvcShape(i); }
 svcTabs.forEach((b, i) => b.onclick = () => mobile() ? showSvc(i) : gotoPin(svcSec, i, svcArts.length));
 psTabs.forEach((b, i) => b.onclick = () => gotoPin(psSec, i, 6));
+/* Tech stack never skips: one scroll moves one item, and each item stays for STEP_MS before the next.
+   Menu links, tabs, the skip link and dragging the scrollbar still jump freely. */
+const STEP_MS = 1600, MOVE_MS = 550;
+let held = null, stepT = -1e9, stepFrom = 0, wheelT = -1e9, prevY = scrollY, jump = true, stillT = performance.now();
+const stops = () => { const top = svcSec.getBoundingClientRect().top + scrollY, len = svcSec.offsetHeight - innerHeight, n = svcArts.length; return svcArts.map((_, i) => Math.round(top + len * (i + .5) / n)); };
+const nearest = (S, y) => S.reduce((b, v, i) => Math.abs(v - y) < Math.abs(S[b] - y) ? i : b, 0);
+function hold(i, from) { held = i; stepFrom = from; stepT = performance.now(); }
+function freeScroll() { held = null; wheelT = -1e9; jump = true; stillT = performance.now(); }
+// stop at the first (or last) item when the page scrolls into the section, however fast.
+// Browsers can move the page before telling us about the wheel, so this looks at the position itself.
+function catchStack(S) {
+  const a = S[0], z = S[S.length - 1], y = scrollY, now = performance.now();
+  if (jump) { if (Math.abs(y - prevY) > .5) stillT = now; else if (now - stillT > 300) jump = false; }
+  if (held === null && !jump) {
+    const half = a - (svcSec.getBoundingClientRect().top + y), any = now - wheelT < 700;
+    if (prevY < a && y > a && (any || y < z + half)) hold(0, a);
+    else if (prevY > z && y < z && (any || y > a - half)) hold(S.length - 1, z);
+  }
+  prevY = y;
+}
+// returns true when the page should not scroll by itself
+function stepStack(dir) {
+  if (mobile()) return false;
+  const S = stops(); catchStack(S);
+  const y = scrollY, now = performance.now();
+  if (held === null) { if (y < S[0] - 2 || y > S[S.length - 1] + 2) return false; held = nearest(S, y); }
+  if (!dir || now - stepT < STEP_MS) return true;
+  const to = held + dir;
+  if (to < 0 || to >= S.length) { held = null; return false; }
+  hold(to, y); return true;
+}
+function holdStack() { // every frame
+  if (mobile()) { held = null; prevY = scrollY; return; }
+  const S = stops(); catchStack(S);
+  const y = scrollY, now = performance.now(), recent = now - wheelT < 700;
+  if (held !== null) {
+    const k = reduce ? 1 : clamp((now - stepT) / MOVE_MS), to = stepFrom + (S[held] - stepFrom) * (1 - Math.pow(1 - k, 3));
+    if (k < 1 || recent) { if (Math.abs(scrollY - to) > .5) scrollTo({ top: to, behavior: 'instant' }); }
+    else if (Math.abs(y - S[held]) > 3) held = null;
+  }
+  prevY = scrollY;
+}
+addEventListener('wheel', e => { if (!e.ctrlKey) wheelT = performance.now(); }, { passive: true, capture: true });
+svcSec.addEventListener('wheel', e => { if (!e.ctrlKey && stepStack(Math.abs(e.deltaY) < 4 ? 0 : Math.sign(e.deltaY)) && e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener('keydown', e => {
+  if (e.key === 'Home' || e.key === 'End') return freeScroll();
+  const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+  if (!dir || e.ctrlKey || e.altKey || e.metaKey || menu.classList.contains('open') || e.target.closest?.('input,textarea') || (e.key === ' ' && e.target.closest?.('button'))) return;
+  wheelT = performance.now(); if (stepStack(dir)) e.preventDefault();
+});
+['pointerdown', 'click'].forEach(t => addEventListener(t, freeScroll, true));
 function pins() {
+  holdStack();
   if (!mobile()) {
     const sp = pinP(svcSec), sn = svcArts.length, si = Math.min(sn - 1, Math.floor(sp * sn));
     showSvc(si);
